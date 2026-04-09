@@ -249,6 +249,13 @@
         "null"
       ]
     },
+    "namespaceOverride": {
+      "description": "Override the namespace of the chart.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "namespaced": {
       "description": "if `true`, _ExternalDNS_ will run in a namespaced scope (`Role`` and `Rolebinding`` will be namespaced too).",
       "type": "boolean"

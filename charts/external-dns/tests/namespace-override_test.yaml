@@ -1,0 +1,104 @@
+suite: namespaceOverride
+release:
+  name: external-dns
+  namespace: release-namespace
+tests:
+  - it: should use release namespace by default
+    set:
+      secretConfiguration:
+        enabled: true
+        mountPath: "/etc/kubernetes/"
+      serviceMonitor:
+        enabled: true
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: release-namespace
+        template: deployment.yaml
+      - equal:
+          path: metadata.namespace
+          value: release-namespace
+        template: service.yaml
+      - equal:
+          path: metadata.namespace
+          value: release-namespace
+        template: serviceaccount.yaml
+      - equal:
+          path: metadata.namespace
+          value: release-namespace
+        template: secret.yaml
+      - equal:
+          path: metadata.namespace
+          value: release-namespace
+        template: servicemonitor.yaml
+      - equal:
+          path: subjects[0].namespace
+          value: release-namespace
+        template: clusterrolebinding.yaml
+
+  - it: should override namespace for all resources when namespaceOverride is set
+    set:
+      namespaceOverride: custom-namespace
+      secretConfiguration:
+        enabled: true
+        mountPath: "/etc/kubernetes/"
+      serviceMonitor:
+        enabled: true
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: custom-namespace
+        template: deployment.yaml
+      - equal:
+          path: metadata.namespace
+          value: custom-namespace
+        template: service.yaml
+      - equal:
+          path: metadata.namespace
+          value: custom-namespace
+        template: serviceaccount.yaml
+      - equal:
+          path: metadata.namespace
+          value: custom-namespace
+        template: secret.yaml
+      - equal:
+          path: metadata.namespace
+          value: custom-namespace
+        template: servicemonitor.yaml
+      - equal:
+          path: subjects[0].namespace
+          value: custom-namespace
+        template: clusterrolebinding.yaml
+      - notExists:
+          path: metadata.namespace
+        template: clusterrolebinding.yaml
+
+  - it: should override namespace for Role and RoleBinding when namespaced=true and namespaceOverride is set
+    set:
+      namespaced: true
+      namespaceOverride: custom-namespace
+      sources:
+        - service
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: custom-namespace
+        template: clusterrole.yaml
+      - equal:
+          path: metadata.namespace
+          value: custom-namespace
+        template: clusterrolebinding.yaml
+      - equal:
+          path: subjects[0].namespace
+          value: custom-namespace
+        template: clusterrolebinding.yaml
+
+  - it: should pass namespace flag to external-dns when namespaced=true and namespaceOverride is set
+    set:
+      namespaced: true
+      namespaceOverride: custom-namespace
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].args
+          content: --namespace=custom-namespace
+        template: deployment.yaml

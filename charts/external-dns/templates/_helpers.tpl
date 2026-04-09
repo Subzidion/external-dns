@@ -54,6 +54,13 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end }}
 
 {{/*
+Override the namespace of the chart.
+*/}}
+{{- define "external-dns.namespace" -}}
+{{- default .Release.Namespace .Values.namespaceOverride }}
+{{- end }}
+
+{{/*
 Create the name of the service account to use
 */}}
 {{- define "external-dns.serviceAccountName" -}}
